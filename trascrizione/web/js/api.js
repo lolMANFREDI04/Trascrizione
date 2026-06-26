@@ -1,3 +1,6 @@
+/* Scorciatoia condivisa per document.getElementById (usata da tutte le pagine). */
+const $ = (id) => document.getElementById(id);
+
 /* Client REST + SSE verso il backend FastAPI locale. */
 const api = {
   async _req(method, path, body) {

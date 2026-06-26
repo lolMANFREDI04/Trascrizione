@@ -5,8 +5,8 @@ I dialog nativi (apri/salva file) sono iniettati da ``main.py`` quando l'app gir
 dentro pywebview; in assenza si usano fallback adatti ai test.
 """
 import asyncio
+import sys
 import threading
-import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -20,7 +20,15 @@ from trascrizione.core import (
 )
 from trascrizione.app import jobs
 
-WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+
+def _web_dir() -> Path:
+    # Frozen (PyInstaller): gli asset sono in sys._MEIPASS; altrimenti accanto al package.
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS) / "trascrizione" / "web"
+    return Path(__file__).resolve().parent.parent / "web"
+
+
+WEB_DIR = _web_dir()
 
 # Provider dei dialog nativi: impostato da main.py (pywebview). None nei test.
 _dialogs = {"open_audio": None, "save_txt": None}

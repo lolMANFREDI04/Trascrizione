@@ -1,7 +1,5 @@
-/* Logica della pagina di trascrizione. */
+/* Logica della pagina di trascrizione. ($ e' definito in api.js) */
 const state = { audioPath: null, asrModels: [], llmModels: [] };
-
-const $ = (id) => document.getElementById(id);
 
 document.addEventListener("DOMContentLoaded", init);
 
@@ -181,12 +179,13 @@ async function runRework() {
 
 /* --------------------------------- helper --------------------------------- */
 function setProgress(which, active, frac = 0, msg = "") {
-  const box = $("prog" + which);
-  box.classList.toggle("is-active", active);
+  const prefix = "prog" + which;
+  $(prefix).classList.toggle("is-active", active);
   if (active) {
-    $("prog" + which + "Fill").style.width = Math.round(frac * 100) + "%";
-    $("prog" + which + "Pct").textContent = Math.round(frac * 100) + "%";
-    if (msg) $("prog" + which + "Msg").textContent = msg;
+    const pct = Math.round(frac * 100) + "%";
+    $(prefix + "Fill").style.width = pct;
+    $(prefix + "Pct").textContent = pct;
+    if (msg) $(prefix + "Msg").textContent = msg;
   }
 }
 

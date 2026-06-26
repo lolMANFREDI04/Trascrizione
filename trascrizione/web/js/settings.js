@@ -1,5 +1,4 @@
-/* Logica della pagina Impostazioni. */
-const $ = (id) => document.getElementById(id);
+/* Logica della pagina Impostazioni. ($ e' definito in api.js) */
 
 /* piccolo helper DOM: el("div", {class:"x"}, [figli|stringhe]) */
 function el(tag, props = {}, children = []) {
@@ -108,7 +107,7 @@ function wireDownloadTab() {
 
 async function loadCatalog() {
   const data = await api.get(`/api/models?kind=${dlKind}`);
-  renderCards(data.catalog, true);
+  renderCards(data.catalog);
 }
 
 async function runSearch() {
@@ -117,12 +116,12 @@ async function runSearch() {
   const results = await api.get(`/api/models/search?kind=${dlKind}&q=${encodeURIComponent(q)}`);
   renderCards(results.map((r) => ({
     ...r, id: r.repo_id.replace(/\//g, "__"), kind: dlKind,
-    approx_size_bytes: r.approx_size_bytes, note: `${(r.downloads || 0).toLocaleString()} download`,
+    note: `${(r.downloads || 0).toLocaleString()} download`,
     installed: false,
-  })), false);
+  })));
 }
 
-function renderCards(items, fromCatalog) {
+function renderCards(items) {
   const host = $("dlCatalog");
   host.innerHTML = "";
   if (!items.length) {
@@ -191,8 +190,9 @@ async function installModel(m, box) {
     const { job_id } = await api.post("/api/models/download",
       { repo_id: m.repo_id, kind: m.kind || dlKind });
     await api.sse(job_id, (d) => {
-      fill.style.width = Math.round(d.frac * 100) + "%";
-      pct.textContent = Math.round(d.frac * 100) + "%";
+      const w = Math.round(d.frac * 100) + "%";
+      fill.style.width = w;
+      pct.textContent = w;
     });
     toast("Modello installato.", "ok");
     await Promise.all([loadInstalled(), loadCatalog()]);

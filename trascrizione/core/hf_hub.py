@@ -50,6 +50,14 @@ def search(kind: str, query: str) -> list:
     return out
 
 
+def _pick_gguf(siblings):
+    """Sceglie il file GGUF quantizzato preferito (Q4_K_M se presente, altrimenti il primo)."""
+    ggufs = [s for s in siblings if s.rfilename.lower().endswith(".gguf")]
+    if not ggufs:
+        return None
+    return next((s for s in ggufs if "q4_k_m" in s.rfilename.lower()), ggufs[0])
+
+
 def estimate_size(repo_id: str, kind: str) -> int:
     if config.MOCK:
         return _MOCK_SIZE
@@ -59,10 +67,8 @@ def estimate_size(repo_id: str, kind: str) -> int:
     info = api.model_info(repo_id, files_metadata=True)
     siblings = info.siblings or []
     if kind == "llm":
-        # Preferisci un singolo file GGUF quantizzato (Q4_K_M se presente).
-        ggufs = [s for s in siblings if s.rfilename.lower().endswith(".gguf")]
-        if ggufs:
-            pick = next((s for s in ggufs if "q4_k_m" in s.rfilename.lower()), ggufs[0])
+        pick = _pick_gguf(siblings)
+        if pick is not None:
             return int(pick.size or 0)
     # ASR / altro: somma dei pesi (esclude file accessori minori).
     return int(sum((s.size or 0) for s in siblings))
@@ -71,11 +77,10 @@ def estimate_size(repo_id: str, kind: str) -> int:
 def _gguf_filename(repo_id: str) -> str:
     from huggingface_hub import HfApi
     info = HfApi().model_info(repo_id, files_metadata=True)
-    ggufs = [s.rfilename for s in (info.siblings or [])
-             if s.rfilename.lower().endswith(".gguf")]
-    if not ggufs:
+    pick = _pick_gguf(info.siblings or [])
+    if pick is None:
         raise FileNotFoundError(f"Nessun file GGUF in {repo_id}")
-    return next((f for f in ggufs if "q4_k_m" in f.lower()), ggufs[0])
+    return pick.rfilename
 
 
 def download(repo_id: str, kind: str, progress_cb=None) -> str:

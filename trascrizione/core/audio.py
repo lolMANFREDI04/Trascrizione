@@ -3,8 +3,6 @@ import os
 
 from trascrizione import config
 
-SUPPORTED = config.SUPPORTED_AUDIO_EXT
-
 
 def validate(path: str) -> dict:
     if not path or not os.path.isfile(path):
