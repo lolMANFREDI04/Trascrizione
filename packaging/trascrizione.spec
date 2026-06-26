@@ -59,6 +59,7 @@ exe = EXE(
     upx=False,
     console=False,            # app a finestra, niente console
     disable_windowed_traceback=False,
+    icon=os.path.join(ROOT, "packaging", "icon.ico"),
 )
 
 coll = COLLECT(
