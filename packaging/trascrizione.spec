@@ -33,7 +33,7 @@ hiddenimports += collect_submodules("uvicorn")
 block_cipher = None
 
 a = Analysis(
-    ["run_app.py"],
+    [os.path.join(ROOT, "run_app.py")],
     pathex=[ROOT],
     binaries=binaries,
     datas=datas,

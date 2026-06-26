@@ -8,6 +8,8 @@ __pycache__/
 # Build / packaging
 build/
 dist/
+dist_installer/
+build_log.txt
 *.spec.bak
 
 # Test artifacts
