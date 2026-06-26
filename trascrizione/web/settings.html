@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impostazioni &middot; Trascrizione</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg%3E%3Crect x='3' y='9' width='3' height='6' rx='1' fill='%23f5a623'/%3E%3Crect x='8' y='5' width='3' height='14' rx='1' fill='%23f5a623'/%3E%3Crect x='13' y='2' width='3' height='20' rx='1' fill='%2336c2a6'/%3E%3Crect x='18' y='7' width='3' height='10' rx='1' fill='%23f5a623'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="brand__name">Tras<b>crizione</b></div>
+      </div>
+      <nav class="nav">
+        <a class="nav__link" href="/index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          <span>Trascrivi</span>
+        </a>
+        <a class="nav__link is-active" href="/settings.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Impostazioni</span>
+        </a>
+        <button class="icon-btn" id="themeToggle" title="Cambia tema" aria-label="Cambia tema">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <div class="page-head">
+        <span class="eyebrow">Configurazione</span>
+        <h1>Impostazioni</h1>
+        <p>Gestisci modelli, prompt e preferenze. I modelli si scaricano da Hugging Face.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="modelli" role="tab">Modelli</button>
+        <button class="tab" data-tab="scarica" role="tab">Scarica modelli</button>
+        <button class="tab" data-tab="prompt" role="tab">Prompt</button>
+        <button class="tab" data-tab="hardware" role="tab">Hardware</button>
+        <button class="tab" data-tab="generale" role="tab">Generale</button>
+      </div>
+
+      <!-- TAB MODELLI -->
+      <section class="tabpanel is-active" data-panel="modelli">
+        <div class="section-card">
+          <h3>Modelli di trascrizione (ASR)</h3>
+          <div id="asrInstalled"></div>
+          <div class="field" style="max-width:360px">
+            <label class="label" for="defAsr">Modello predefinito</label>
+            <select class="select" id="defAsr"></select>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>Modelli di rielaborazione (LLM)</h3>
+          <div id="llmInstalled"></div>
+          <div class="field" style="max-width:360px">
+            <label class="label" for="defLlm">Modello predefinito</label>
+            <select class="select" id="defLlm"></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB SCARICA -->
+      <section class="tabpanel" data-panel="scarica">
+        <div class="segmented" id="dlKind">
+          <button class="is-active" data-kind="asr">Trascrizione (ASR)</button>
+          <button data-kind="llm">Rielaborazione (LLM)</button>
+        </div>
+        <div class="searchbar">
+          <input class="input" id="dlSearch" placeholder="Cerca sull'Hub Hugging Face&hellip;" />
+          <button class="btn btn--ghost" id="dlSearchBtn">Cerca</button>
+        </div>
+        <div class="card-grid" id="dlCatalog"></div>
+      </section>
+
+      <!-- TAB PROMPT -->
+      <section class="tabpanel" data-panel="prompt">
+        <div class="segmented" id="prKind">
+          <button class="is-active" data-kind="asr">Prompt trascrizione</button>
+          <button data-kind="rework">Prompt rielaborazione</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="btn btn--primary" id="prNew">+ Nuovo prompt</button>
+        </div>
+        <div class="section-card" id="prList"></div>
+      </section>
+
+      <!-- TAB HARDWARE -->
+      <section class="tabpanel" data-panel="hardware">
+        <div class="spec-grid" id="hwSpecs"></div>
+      </section>
+
+      <!-- TAB GENERALE -->
+      <section class="tabpanel" data-panel="generale">
+        <div class="section-card" style="max-width:420px">
+          <div class="field">
+            <label class="label" for="genTheme">Tema</label>
+            <select class="select" id="genTheme">
+              <option value="dark">Scuro</option>
+              <option value="light">Chiaro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="genLang">Lingua predefinita</label>
+            <select class="select" id="genLang"></select>
+          </div>
+          <div class="spec__sub" id="dataDir"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- modal prompt -->
+  <div class="modal-backdrop" id="promptModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+      <div class="modal__head" id="pmTitle">Nuovo prompt</div>
+      <div class="modal__body">
+        <div class="field">
+          <label class="label" for="pmName">Nome</label>
+          <input class="input" id="pmName" placeholder="Es. Verbale formale" />
+        </div>
+        <div class="field">
+          <label class="label" for="pmText">Testo del prompt</label>
+          <textarea class="textarea" id="pmText" rows="5"
+            placeholder="Istruzioni per il modello&hellip;"></textarea>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" id="pmCancel">Annulla</button>
+        <button class="btn btn--primary" id="pmSave">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>

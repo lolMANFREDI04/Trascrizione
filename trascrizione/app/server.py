@@ -200,8 +200,13 @@ def create_app() -> FastAPI:
     @app.get("/api/pick-audio")
     def pick_audio():
         if _dialogs["open_audio"]:
-            path = _dialogs["open_audio"]()
-            return {"path": path}
+            return {"path": _dialogs["open_audio"]()}
+        if config.MOCK:
+            # in mock generiamo un campione reale, cosi' il flusso e' testabile
+            sample = config.DATA_DIR / "campione.mp3"
+            if not sample.exists():
+                sample.write_bytes(b"RIFF\x00\x00\x00\x00mock audio sample")
+            return {"path": str(sample)}
         raise HTTPException(status_code=501, detail="Dialog non disponibile.")
 
     @app.post("/api/save-txt")

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trascrizione</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg%3E%3Crect x='3' y='9' width='3' height='6' rx='1' fill='%23f5a623'/%3E%3Crect x='8' y='5' width='3' height='14' rx='1' fill='%23f5a623'/%3E%3Crect x='13' y='2' width='3' height='20' rx='1' fill='%2336c2a6'/%3E%3Crect x='18' y='7' width='3' height='10' rx='1' fill='%23f5a623'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="brand__name">Tras<b>crizione</b></div>
+      </div>
+      <nav class="nav">
+        <a class="nav__link is-active" href="/index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          <span>Trascrivi</span>
+        </a>
+        <a class="nav__link" href="/settings.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Impostazioni</span>
+        </a>
+        <button class="icon-btn" id="themeToggle" title="Cambia tema" aria-label="Cambia tema">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <div class="page-head">
+        <span class="eyebrow">Audio &rarr; testo</span>
+        <h1>Trascrivi un file audio</h1>
+        <p>Scegli l'audio, il modello e la lingua, poi rielabora il testo con un prompt salvato.</p>
+      </div>
+
+      <!-- striscia controlli -->
+      <section class="controls" aria-label="Impostazioni trascrizione">
+        <div class="field">
+          <label class="label">File audio</label>
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Seleziona o trascina un file audio">
+            <div class="dropzone__icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div class="dropzone__text">
+              <div class="dropzone__title" id="fileName">Trascina o seleziona un file</div>
+              <div class="dropzone__hint" id="fileHint">mp3, wav, m4a, flac, ogg, opus, mp4&hellip;</div>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept="audio/*,video/mp4,.m4a,.opus,.flac,.ogg,.wma" hidden />
+        </div>
+
+        <div class="field">
+          <label class="label" for="asrModel">Modello trascrizione</label>
+          <select class="select" id="asrModel"></select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="language">Lingua</label>
+          <select class="select" id="language"></select>
+        </div>
+
+        <div class="field field--full">
+          <label class="label" for="asrPromptSelect">Prompt trascrizione (vocabolario, nomi, punteggiatura)</label>
+          <div class="rework-controls">
+            <select class="select" id="asrPromptSelect"><option value="">Nessun prompt</option></select>
+            <button class="btn btn--primary" id="btnTranscribe" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Trascrivi
+            </button>
+          </div>
+          <textarea class="textarea" id="asrPromptText" rows="2"
+            placeholder="Es. Termini medici: anamnesi, paziente. Usa punteggiatura completa."></textarea>
+        </div>
+      </section>
+
+      <!-- area di lavoro a due pannelli -->
+      <section class="workspace">
+        <!-- pannello sinistro: trascrizione grezza -->
+        <article class="panel">
+          <div class="panel__head">
+            <h2>Trascrizione grezza</h2>
+            <span class="panel__badge" id="rawBadge">vuota</span>
+            <div class="panel__actions">
+              <button class="btn btn--ghost btn--sm" id="btnCopyRaw" title="Copia">Copia</button>
+              <button class="btn btn--ghost btn--sm" id="btnSaveRaw" title="Salva TXT">Salva</button>
+            </div>
+          </div>
+          <div class="panel__body">
+            <div class="progress" id="progRaw">
+              <div class="progress__row">
+                <span class="eq" style="color:var(--accent)"><span></span><span></span><span></span><span></span></span>
+                <div class="progress__track"><div class="progress__fill" id="progRawFill"></div></div>
+                <span class="progress__pct" id="progRawPct">0%</span>
+              </div>
+              <div class="progress__msg" id="progRawMsg">In attesa&hellip;</div>
+            </div>
+            <textarea class="transcript" id="rawText"
+              placeholder="La trascrizione apparira' qui dopo l'elaborazione."></textarea>
+            <div class="stat-row" id="rawStats" hidden>
+              <span>Lingua: <b id="statLang">-</b></span>
+              <span>Durata: <b id="statDur">-</b></span>
+              <span>Caratteri: <b id="statChars">0</b></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- pannello destro: rielaborazione -->
+        <article class="panel">
+          <div class="panel__head">
+            <h2>Testo rielaborato</h2>
+            <span class="panel__badge" id="reworkBadge">non avviata</span>
+            <div class="panel__actions">
+              <button class="btn btn--ghost btn--sm" id="btnCopyRework" title="Copia">Copia</button>
+              <button class="btn btn--ghost btn--sm" id="btnSaveRework" title="Salva TXT">Salva</button>
+            </div>
+          </div>
+          <div class="panel__body">
+            <div class="rework-controls">
+              <div class="field">
+                <label class="label" for="llmModel">Modello rielaborazione</label>
+                <select class="select" id="llmModel"></select>
+              </div>
+              <div class="field">
+                <label class="label" for="reworkPromptSelect">Prompt di formato</label>
+                <select class="select" id="reworkPromptSelect"><option value="">Nessun prompt</option></select>
+              </div>
+            </div>
+            <textarea class="textarea" id="reworkPromptText" rows="2"
+              placeholder="Es. Riscrivi come verbale formale in punti elenco, rimuovi gli intercalari."></textarea>
+            <button class="btn btn--primary" id="btnRework" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M20 9a8 8 0 0 0-14-3L4 8"/><path d="M4 15a8 8 0 0 0 14 3l2-2"/></svg>
+              Rielabora il testo
+            </button>
+            <div class="progress" id="progRework">
+              <div class="progress__row">
+                <span class="eq" style="color:var(--ready)"><span></span><span></span><span></span><span></span></span>
+                <div class="progress__track"><div class="progress__fill" id="progReworkFill"></div></div>
+                <span class="progress__pct" id="progReworkPct">0%</span>
+              </div>
+              <div class="progress__msg" id="progReworkMsg">In attesa&hellip;</div>
+            </div>
+            <textarea class="transcript" id="reworkText"
+              placeholder="Il testo rielaborato apparira' qui."></textarea>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/transcribe.js"></script>
+</body>
+</html>
