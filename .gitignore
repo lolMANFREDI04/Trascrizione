@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Build / packaging
+build/
+dist/
+*.spec.bak
+
+# Test artifacts
+tests/e2e/screenshots/
+node_modules/
+test-results/
+playwright-report/
+
+# OS
+Thumbs.db
+desktop.ini
