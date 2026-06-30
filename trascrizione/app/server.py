@@ -5,12 +5,13 @@ I dialog nativi (apri/salva file) sono iniettati da ``main.py`` quando l'app gir
 dentro pywebview; in assenza si usano fallback adatti ai test.
 """
 import asyncio
+import os
 import sys
 import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -33,10 +34,20 @@ WEB_DIR = _web_dir()
 # Provider dei dialog nativi: impostato da main.py (pywebview). None nei test.
 _dialogs = {"open_audio": None, "save_txt": None}
 
+# Path audio autorizzati alla riproduzione: solo i file che l'utente ha scelto
+# tramite il dialog nativo (unica prova di intento utente mediata dal server).
+# Impedisce a /api/audio di servire un path arbitrario del filesystem.
+_audio_paths: set[str] = set()
+
 
 def set_dialogs(open_audio=None, save_txt=None) -> None:
     _dialogs["open_audio"] = open_audio
     _dialogs["save_txt"] = save_txt
+
+
+def _authorize_audio(path) -> None:
+    if path:
+        _audio_paths.add(os.path.realpath(str(path)))
 
 
 # ------------------------------- modelli payload -------------------------------
@@ -156,6 +167,20 @@ def create_app() -> FastAPI:
     def delete_model(model_id: str, kind: str):
         return {"ok": models.delete(model_id, kind)}
 
+    # ------------------------------ audio playback ----------------------------
+    @app.get("/api/audio")
+    def stream_audio(path: str):
+        # Serve SOLO file che l'utente ha scelto nel dialog nativo (vedi
+        # _audio_paths). Un client che colpisce 127.0.0.1 non puo' leggere path
+        # arbitrari del filesystem anche se ne indovina uno valido.
+        # FileResponse onora l'header Range -> seek/scrub nel player funziona.
+        if os.path.realpath(path) not in _audio_paths:
+            raise HTTPException(status_code=404, detail="File non disponibile.")
+        check = audio.validate(path)
+        if not check["ok"]:
+            raise HTTPException(status_code=404, detail=check["error"])
+        return FileResponse(path)
+
     # ------------------------------- transcribe -------------------------------
     @app.post("/api/transcribe")
     def transcribe(body: TranscribeIn):
@@ -208,12 +233,15 @@ def create_app() -> FastAPI:
     @app.get("/api/pick-audio")
     def pick_audio():
         if _dialogs["open_audio"]:
-            return {"path": _dialogs["open_audio"]()}
+            path = _dialogs["open_audio"]()
+            _authorize_audio(path)  # abilita la riproduzione del file scelto
+            return {"path": path}
         if config.MOCK:
             # in mock generiamo un campione reale, cosi' il flusso e' testabile
             sample = config.DATA_DIR / "campione.mp3"
             if not sample.exists():
                 sample.write_bytes(b"RIFF\x00\x00\x00\x00mock audio sample")
+            _authorize_audio(str(sample))
             return {"path": str(sample)}
         raise HTTPException(status_code=501, detail="Dialog non disponibile.")
 

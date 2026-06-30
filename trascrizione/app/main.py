@@ -5,6 +5,7 @@ pronto, apre la finestra nativa pywebview e collega i dialog di apertura/salvata
 file nativi del sistema.
 """
 import socket
+import sys
 import threading
 import time
 
@@ -13,6 +14,14 @@ import webview
 
 from trascrizione import config
 from trascrizione.app import server
+from trascrizione.core import hf_hub, models
+
+# Modelli base obbligatori: scaricati dall'installer (vedi installer.iss) e
+# necessari perche' l'app sia subito utilizzabile (trascrizione + rielaborazione).
+_BASE_MODELS = [
+    ("Systran/faster-whisper-small", "asr"),
+    ("bartowski/Qwen2.5-1.5B-Instruct-GGUF", "llm"),
+]
 
 
 def _free_port() -> int:
@@ -32,8 +41,10 @@ def _wait_ready(port: int, timeout: float = 15.0) -> None:
         time.sleep(0.05)
 
 
+# pywebview valida i filtri con regex `^([\w ]+)\(...\)$`: la descrizione ammette
+# solo lettere/numeri/spazi (niente `/`), altrimenti create_file_dialog solleva.
 _AUDIO_TYPES = (
-    "Audio/Video (*.mp3;*.wav;*.m4a;*.flac;*.ogg;*.opus;*.aac;*.wma;*.mp4;*.webm)",
+    "Audio e video (*.mp3;*.wav;*.m4a;*.flac;*.ogg;*.opus;*.aac;*.wma;*.mp4;*.webm)",
     "Tutti i file (*.*)",
 )
 
@@ -57,7 +68,40 @@ def _make_dialogs(window):
     return open_audio, save_txt
 
 
+def download_models(extra=()):
+    """Scarica i modelli base obbligatori + eventuali extra `(repo, kind)`.
+    Best-effort: salta quelli gia' presenti e non solleva, cosi' l'installer non
+    si interrompe se manca la rete (i modelli restano scaricabili dall'app)."""
+    config.ensure_dirs()
+    ok = True
+    for repo, kind in list(_BASE_MODELS) + list(extra):
+        if models.is_installed(models.model_id(repo), kind):
+            print(f"[ok] gia' presente: {repo}")
+            continue
+        try:
+            print(f"[..] scarico {repo} ({kind})")
+            hf_hub.download(repo, kind, lambda f, m: print(f"     {int(f * 100):3d}%  {m}"))
+            print(f"[ok] {repo}")
+        except Exception as exc:  # noqa: BLE001 - best-effort, fallback in-app
+            ok = False
+            print(f"[!!] download fallito per {repo}: {exc}")
+    print("Modelli base pronti." if ok else
+          "Alcuni download non riusciti; scaricabili dall'app.")
+    return ok
+
+
+def _parse_extra(argv):
+    """`['repo:kind', ...]` -> `[(repo, kind), ...]` (token senza ':' ignorati)."""
+    return [(a.rsplit(":", 1)[0], a.rsplit(":", 1)[1]) for a in argv if ":" in a]
+
+
 def main():
+    # Modalita' headless usata dall'installer: scarica i modelli ed esce, senza GUI.
+    if "--download-models" in sys.argv:
+        i = sys.argv.index("--download-models")
+        download_models(_parse_extra(sys.argv[i + 1:]))
+        return
+
     config.ensure_dirs()
     port = _free_port()
     app = server.create_app()

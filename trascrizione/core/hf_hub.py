@@ -3,8 +3,13 @@
 In modalita' MOCK tutte le funzioni restituiscono dati statici e simulano il
 progresso, cosi' i test e la UI dev girano senza rete.
 """
+import threading
+
 from trascrizione import config
 from trascrizione.core import models
+
+# Intervallo (s) di polling della dimensione su disco per il progresso download.
+_POLL_INTERVAL = 0.5
 
 # --- dati statici per la modalita' mock ---------------------------------------
 _MOCK_SEARCH = {
@@ -98,15 +103,47 @@ def download(repo_id: str, kind: str, progress_cb=None) -> str:
     target.mkdir(parents=True, exist_ok=True)
     if progress_cb:
         progress_cb(0.0, "Avvio download...")
-    if kind == "llm":
-        from huggingface_hub import hf_hub_download
-        fname = _gguf_filename(repo_id)
-        hf_hub_download(repo_id=repo_id, filename=fname,
-                        local_dir=str(target), local_dir_use_symlinks=False)
-    else:
-        from huggingface_hub import snapshot_download
-        snapshot_download(repo_id=repo_id, local_dir=str(target),
-                          local_dir_use_symlinks=False)
+
+    # HF non espone callback di progresso: stimiamo la dimensione totale e
+    # leggiamo i byte gia' scritti su disco da un thread di polling, cosi' la
+    # barra avanza durante il download invece di restare ferma a 0%.
+    stop = threading.Event()
+    poller = None
+    if progress_cb:
+        try:
+            total = estimate_size(repo_id, kind)
+        except Exception:  # noqa: BLE001 - stima best-effort, il download resta valido
+            total = 0
+        if total > 0:
+            poller = threading.Thread(
+                target=_poll_progress, args=(target, total, progress_cb, stop), daemon=True)
+            poller.start()
+
+    try:
+        if kind == "llm":
+            from huggingface_hub import hf_hub_download
+            fname = _gguf_filename(repo_id)
+            hf_hub_download(repo_id=repo_id, filename=fname,
+                            local_dir=str(target), local_dir_use_symlinks=False)
+        else:
+            from huggingface_hub import snapshot_download
+            snapshot_download(repo_id=repo_id, local_dir=str(target),
+                              local_dir_use_symlinks=False)
+    finally:
+        stop.set()
+        if poller:
+            poller.join(timeout=1.0)
     if progress_cb:
         progress_cb(1.0, "Download completato")
     return str(target)
+
+
+def _poll_progress(target, total, progress_cb, stop) -> None:
+    """Riporta byte-su-disco / totale finche' ``stop`` non e' settato (cap a 0.99)."""
+    while not stop.is_set():
+        try:
+            done = sum(f.stat().st_size for f in target.rglob("*") if f.is_file())
+        except OSError:
+            done = 0
+        progress_cb(min(done / total, 0.99), "Download in corso...")
+        stop.wait(_POLL_INTERVAL)

@@ -105,6 +105,24 @@ def test_rework_flow(tmp_path, monkeypatch):
     assert snap["done"] and "testo grezzo" in snap["result"]["text"]
 
 
+def test_audio_endpoint_serves_picked_file(tmp_path, monkeypatch):
+    c = make_client(tmp_path, monkeypatch)
+    # il pick (mock) autorizza un file campione; solo allora /api/audio lo serve
+    picked = c.get("/api/pick-audio").json()["path"]
+    r = c.get("/api/audio", params={"path": picked})
+    assert r.status_code == 200 and r.content
+
+
+def test_audio_endpoint_rejects_unauthorized_path(tmp_path, monkeypatch):
+    """Path traversal / arbitrary read: un file valido mai scelto dall'utente
+    non deve essere servito, anche se esiste ed e' un'estensione audio."""
+    c = make_client(tmp_path, monkeypatch)
+    secret = tmp_path / "altro.mp3"
+    secret.write_bytes(b"contenuto non autorizzato")
+    r = c.get("/api/audio", params={"path": str(secret)})
+    assert r.status_code == 404
+
+
 def test_save_txt_fallback(tmp_path, monkeypatch):
     c = make_client(tmp_path, monkeypatch)
     r = c.post("/api/save-txt", json={"content": "ciao", "suggested_name": "out.txt"})

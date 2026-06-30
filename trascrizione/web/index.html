@@ -52,6 +52,23 @@
             </div>
           </div>
           <input type="file" id="fileInput" accept="audio/*,video/mp4,.m4a,.opus,.flac,.ogg,.wma" hidden />
+
+          <!-- player audio (mostrato dopo la selezione) -->
+          <div class="player" id="player" hidden>
+            <button class="player__btn" id="playBtn" type="button" aria-label="Riproduci/Pausa">
+              <svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg class="ic-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+            <span class="player__time" id="curTime">00:00</span>
+            <input type="range" class="player__seek" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Posizione" />
+            <span class="player__time player__time--dur" id="durTime">00:00</span>
+            <span class="player__rem" id="remTime" title="Tempo rimanente">-00:00</span>
+            <div class="player__vol">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <input type="range" class="player__vol-range" id="volume" min="0" max="1" step="0.01" value="1" aria-label="Volume" />
+            </div>
+            <audio id="audioEl" preload="metadata"></audio>
+          </div>
         </div>
 
         <div class="field">

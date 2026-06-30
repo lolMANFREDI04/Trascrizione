@@ -9,6 +9,7 @@ async function init() {
 
   await Promise.all([loadLanguages(), loadModels(), loadPrompts()]);
   wireFilePicker();
+  wirePlayer();
   wireActions();
   refreshButtons();
 }
@@ -104,7 +105,56 @@ function setAudio(path) {
   state.audioPath = path;
   $("fileName").textContent = path.split(/[\\/]/).pop();
   $("fileHint").textContent = "Pronto per la trascrizione";
+  const audio = $("audioEl");
+  audio.src = "/api/audio?path=" + encodeURIComponent(path);
+  audio.load();
+  $("player").hidden = false;
   refreshButtons();
+}
+
+/* --------------------------------- player --------------------------------- */
+const fmtTime = (s) => {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+};
+
+function wirePlayer() {
+  const audio = $("audioEl");
+  const seek = $("seek");
+  let seeking = false;
+
+  $("playBtn").addEventListener("click", () => {
+    if (audio.paused) audio.play(); else audio.pause();
+  });
+  const syncIcon = () => {
+    $("playBtn").querySelector(".ic-play").hidden = !audio.paused;
+    $("playBtn").querySelector(".ic-pause").hidden = audio.paused;
+  };
+  audio.addEventListener("play", syncIcon);
+  audio.addEventListener("pause", syncIcon);
+
+  audio.addEventListener("loadedmetadata", () => {
+    seek.max = audio.duration || 0;
+    $("durTime").textContent = fmtTime(audio.duration);
+    $("remTime").textContent = "-" + fmtTime(audio.duration);
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (seeking) return;
+    seek.value = audio.currentTime;
+    $("curTime").textContent = fmtTime(audio.currentTime);
+    $("remTime").textContent = "-" + fmtTime((audio.duration || 0) - audio.currentTime);
+  });
+  audio.addEventListener("ended", syncIcon);
+
+  seek.addEventListener("input", () => {
+    seeking = true;
+    $("curTime").textContent = fmtTime(seek.value);
+    $("remTime").textContent = "-" + fmtTime((audio.duration || 0) - seek.value);
+  });
+  seek.addEventListener("change", () => { audio.currentTime = seek.value; seeking = false; });
+
+  $("volume").addEventListener("input", () => { audio.volume = $("volume").value; });
 }
 
 /* --------------------------------- azioni --------------------------------- */
@@ -137,7 +187,20 @@ async function runTranscribe() {
       language: $("language").value,
       initial_prompt: $("asrPromptText").value,
     });
-    const result = await api.sse(job_id, (d) => setProgress("Raw", true, d.frac, d.msg));
+    const t0 = Date.now();
+    const result = await api.sse(job_id, (d) => {
+      // stima auto-correttiva dal frac (= frazione di audio trascritta) e dal
+      // tempo trascorso: nessuna costante hardware, si affina da sola.
+      let msg = d.msg;
+      if (d.frac > 0.01) {
+        const elapsed = (Date.now() - t0) / 1000;
+        const total = elapsed / d.frac;
+        msg += ` · stima ~${fmtTime(total)} · rimanente ~${fmtTime(total - elapsed)}`;
+      } else {
+        msg += " · stima…";
+      }
+      setProgress("Raw", true, d.frac, msg);
+    });
     $("rawText").value = result.text;
     $("statLang").textContent = result.language || "-";
     $("statDur").textContent = result.duration ? `${result.duration.toFixed(1)} s` : "-";

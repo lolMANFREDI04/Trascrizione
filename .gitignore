@@ -18,6 +18,9 @@ node_modules/
 test-results/
 playwright-report/
 
+# Generated tooling output
+graphify-out/
+
 # OS
 Thumbs.db
 desktop.ini

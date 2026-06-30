@@ -28,6 +28,42 @@ def test_open_dialog_cancelled_returns_none():
     assert open_audio() is None
 
 
+def test_download_models_installs_base(tmp_path, monkeypatch):
+    """La modalita' --download-models dell'installer scarica i 2 modelli base
+    ed e' idempotente (salta quelli gia' presenti)."""
+    import importlib
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("TRASCRIZIONE_MOCK", "1")
+    import trascrizione.config as cfg
+    importlib.reload(cfg)
+    from trascrizione.core import models, hf_hub
+    importlib.reload(models)
+    importlib.reload(hf_hub)
+    from trascrizione.app import main
+    importlib.reload(main)
+
+    assert main.download_models() is True
+    assert models.is_installed("Systran__faster-whisper-small", "asr")
+    assert models.is_installed("bartowski__Qwen2.5-1.5B-Instruct-GGUF", "llm")
+    assert main.download_models() is True  # idempotente
+
+
+def test_parse_extra_models():
+    from trascrizione.app import main
+    assert main._parse_extra(["Systran/faster-whisper-medium:asr", "bad", "a/b:llm"]) == [
+        ("Systran/faster-whisper-medium", "asr"), ("a/b", "llm")]
+
+
+def test_audio_filters_valid_for_pywebview():
+    """create_file_dialog valida i filtri con webview.util.parse_file_type; la
+    finestra finta dei test lo bypassa, quindi qui verifichiamo i filtri reali
+    contro il parser vero (la barra `/` nella descrizione lo faceva fallire)."""
+    from webview.util import parse_file_type
+    from trascrizione.app import main
+    for f in main._AUDIO_TYPES:
+        parse_file_type(f)  # solleva ValueError se il filtro e' malformato
+
+
 def test_save_dialog_writes_file(tmp_path):
     from trascrizione.app import main
     target = tmp_path / "out.txt"
